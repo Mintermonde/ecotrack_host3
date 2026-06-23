@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EcoTrack{% endblock %} — Сканер продуктов</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fas fa-leaf logo-icon"></i>
+                <span>EcoTrack</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Главная</a>
+                <a href="{{ url_for('scanner') }}"><i class="fas fa-barcode"></i> Сканер</a>
+                <a href="{{ url_for('catalog') }}"><i class="fas fa-th-large"></i> Каталог</a>
+                <a href="{{ url_for('recipes') }}"><i class="fas fa-utensils"></i> Рецепты</a>
+                <a href="{{ url_for('blog') }}"><i class="fas fa-book-open"></i> Блог</a>
+                {% if current_user %}
+                <div class="nav-dropdown">
+                    <a href="#" class="nav-user-toggle" onclick="toggleUserMenu(event)">
+                        <img src="{{ current_user.get_avatar() }}" class="nav-avatar" alt="">
+                        <span>{{ current_user.username }}</span>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+                    </a>
+                    <div class="nav-dropdown-menu" id="userMenu">
+                        <a href="{{ url_for('profile', username=current_user.username) }}"><i class="fas fa-user"></i> Профиль</a>
+                        <a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Настройки</a>
+                        <a href="{{ url_for('blog_create') }}"><i class="fas fa-pen"></i> Написать статью</a>
+                        <a href="{{ url_for('recipe_create') }}"><i class="fas fa-utensils"></i> Создать рецепт</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('logout') }}" class="logout-link"><i class="fas fa-sign-out-alt"></i> Выйти</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="nav-auth-btn"><i class="fas fa-sign-in-alt"></i> Войти</a>
+                {% endif %}
+            </div>
+            <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <i class="fas fa-leaf logo-icon"></i>
+                        <span>EcoTrack</span>
+                    </div>
+                    <p>Осознанное потребление начинается с информированного выбора.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Разделы</h4>
+                    <a href="{{ url_for('scanner') }}">Сканер</a>
+                    <a href="{{ url_for('catalog') }}">Каталог</a>
+                    <a href="{{ url_for('recipes') }}">Рецепты</a>
+                    <a href="{{ url_for('blog') }}">Блог</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Оценка</h4>
+                    <a href="#">Как оцениваем?</a>
+                    <a href="#">Эко-рейтинг</a>
+                    <a href="#">Упаковка</a>
+                    <a href="#">Ингредиенты</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 EcoTrack. Прототип для демонстрации.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+        function toggleUserMenu(e) {
+            e.preventDefault();
+            document.getElementById('userMenu').classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('userMenu');
+            const toggle = document.querySelector('.nav-user-toggle');
+            if (menu && toggle && !toggle.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+        document.querySelectorAll('.flash').forEach(flash => {
+            setTimeout(() => { flash.style.opacity = '0'; setTimeout(() => flash.remove(), 300); }, 4000);
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
